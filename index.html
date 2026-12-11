@@ -62,6 +62,9 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .metric-val.purple{color:var(--purple);}
 .section-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px;}
 .member-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.member-row.clickable{cursor:pointer;}
+.member-row.clickable:active{background:var(--bg);}
+.chevron{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
 .avatar{width:34px;height:34px;border-radius:50%;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--purple);flex-shrink:0;}
 .member-name{font-size:13px;flex:1;}
 .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:110px;}
@@ -89,7 +92,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .del-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .add-day-btn{width:100%;padding:11px;border:1.5px dashed var(--border);border-radius:var(--radius);background:none;font-size:13px;color:var(--muted);font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:10px;}
 .danger-btn{width:100%;padding:12px;border:1px solid var(--red-light);border-radius:var(--radius);background:var(--red-light);font-size:13px;color:var(--red);font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;}
-#toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 12px);left:50%;transform:translateX(-50%);background:var(--text);color:#fff;font-size:13px;padding:10px 20px;border-radius:30px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:200;}
+#toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 12px);left:50%;transform:translateX(-50%);background:var(--text);color:#fff;font-size:13px;padding:10px 20px;border-radius:30px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:500;}
 #toast.show{opacity:1;}
 .empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px;}
 .my-day-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);}
@@ -98,11 +101,18 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px;}
 @keyframes spin{to{transform:rotate(360deg);}}
 .live-badge{background:var(--green-light);color:var(--green);font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;margin-left:6px;}
+/* Aangepast: later aankomst / vroeger weg */
+.chip-row{display:flex;gap:6px;margin-top:8px;}
+.chip{flex:1;padding:8px 4px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);font-size:12px;font-family:'DM Sans',sans-serif;color:var(--muted);cursor:pointer;transition:all .15s;}
+.chip.on{background:var(--amber-light);border-color:var(--amber);color:var(--amber);font-weight:500;}
+.chip-hint{font-size:11px;color:var(--amber);margin-top:6px;}
+/* Sluitknop (kruisje) voor popups */
+.modal-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border:none;border-radius:50%;background:var(--bg);font-size:16px;line-height:1;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;}
 /* Admin login overlay */
 #admin-login-overlay{position:fixed;inset:0;background:rgba(15,15,26,0.6);backdrop-filter:blur(4px);z-index:300;display:flex;align-items:flex-end;justify-content:center;}
 #admin-login-overlay.hidden{display:none;}
-.login-sheet{background:var(--surface);border-radius:24px 24px 0 0;padding:28px 24px calc(32px + var(--safe-bottom));width:100%;max-width:480px;}
-.login-sheet h2{font-size:20px;font-weight:600;margin-bottom:6px;}
+.login-sheet{position:relative;background:var(--surface);border-radius:24px 24px 0 0;padding:28px 24px calc(32px + var(--safe-bottom));width:100%;max-width:480px;}
+.login-sheet h2{font-size:20px;font-weight:600;margin-bottom:6px;padding-right:44px;}
 .login-sheet p{font-size:13px;color:var(--muted);margin-bottom:20px;}
 .login-error{color:var(--red);font-size:13px;margin-top:8px;min-height:20px;}
 .logout-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 14px;font-size:12px;color:var(--muted);font-family:'DM Sans',sans-serif;cursor:pointer;}
@@ -155,7 +165,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
     <div class="scroll-content">
       <div class="metric-grid">
         <div class="metric"><div class="metric-label">Aanwezig</div><div class="metric-val green" id="my-present">-</div></div>
-        <div class="metric"><div class="metric-label">Later</div><div class="metric-val amber" id="my-late">-</div></div>
+        <div class="metric"><div class="metric-label">Aangepast (later / vroeger weg)</div><div class="metric-val amber" id="my-late">-</div></div>
       </div>
       <div class="section-label">Per dag</div>
       <div id="my-days-list"></div>
@@ -178,7 +188,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
       </div>
       <div class="section-label">Aanwezigen per dag</div>
       <div id="group-bars"></div>
-      <div class="section-label" style="margin-top:16px;">Per lid</div>
+      <div class="section-label" style="margin-top:16px;">Per lid (tik voor details)</div>
       <div id="group-members"></div>
     </div>
   </div>
@@ -235,6 +245,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans'
 <!-- Admin login overlay -->
 <div id="admin-login-overlay" class="hidden">
   <div class="login-sheet">
+    <button class="modal-x" onclick="hideAdminLogin()" aria-label="Sluiten">✕</button>
     <h2>🔐 Organisator login</h2>
     <p>Voer het wachtwoord in om de instellingen te beheren.</p>
     <input class="big-input" type="password" id="admin-pw-input" placeholder="Wachtwoord..." autocomplete="current-password"/>
@@ -288,6 +299,18 @@ function dayLabel(d){
   if(datePart) return datePart;
   return 'Dag';
 }
+
+// ── STATUS HELPERS ────────────────────────────
+// Statussen: present | late (later aankomst) | early (vroeger weg) | absent
+// 'custom' bestaat enkel tijdelijk in de UI (Aangepast aangetikt maar nog geen keuze gemaakt)
+const STATUS_TXT = {present:'Aanwezig', late:'Later aankomst', early:'Vroeger weg', custom:'Aangepast', absent:'Afwezig'};
+const STATUS_CLS = {present:'p', late:'l', early:'l', custom:'l', absent:'a'};
+function pillHtml(s){
+  return (s && s!=='none' && STATUS_TXT[s]) ? `<span class="pill pill-${STATUS_CLS[s]}">${STATUS_TXT[s]}</span>` : '';
+}
+function isCustom(s){ return s==='late' || s==='early' || s==='custom'; }
+function initials(n){ return String(n).trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 // Figures out a day's short name (Zo/Ma/Di/...) when it isn't set yet —
 // e.g. settings saved before this field existed, or a day copied without one.
@@ -369,14 +392,15 @@ function adminLogout(){
   toast('Uitgelogd als organisator.');
 }
 
-// Allow Enter key in password field
+// Enter = inloggen, Escape = popup sluiten
 document.addEventListener('keydown', e=>{
-  if(e.key==='Enter' && !document.getElementById('admin-login-overlay').classList.contains('hidden')){
-    attemptAdminLogin();
+  const open = !document.getElementById('admin-login-overlay').classList.contains('hidden');
+  if(e.key==='Enter' && open) attemptAdminLogin();
+  if(e.key==='Escape'){
+    if(open) hideAdminLogin();
+    const m=document.getElementById('day-modal'); if(m) m.remove();
   }
 });
-
-let currentDayView = null;
 
 // ── TODAY HELPERS ─────────────────────────────
 // Returns today's date as YYYY-MM-DD, in the visitor's local timezone.
@@ -415,8 +439,20 @@ function setDay(id,status){
     return;
   }
   if(!userState[id]) userState[id]={status:null,note:''};
-  userState[id].status=userState[id].status===status?null:status;
+  const cur=userState[id].status;
+  // "custom" = de Aangepast-knop: telt als actief bij late, early én custom
+  const same = status==='custom' ? isCustom(cur) : cur===status;
+  userState[id].status = same ? null : status;
   if(!userState[id].status) userState[id].note='';
+  renderDays();
+}
+function setCustomType(id,type){
+  if(isLocked()){
+    toast('Aanwezigheden zijn vergrendeld');
+    return;
+  }
+  if(!userState[id]) userState[id]={status:null,note:''};
+  userState[id].status=type;
   renderDays();
 }
 async function submitAttendance(){
@@ -426,6 +462,10 @@ async function submitAttendance(){
   }
   for(const d of settings.days){
     const st = userState[d.id];
+    if(st && st.status === 'custom'){
+      toast(`Kies later aankomst of vroeger weg voor ${dayLabel(d)}`);
+      return;
+    }
     if(
       st &&
       st.status === 'absent' &&
@@ -582,9 +622,22 @@ function renderDays(){
     const isToday = todayDay && d.id===todayDay.id;
     if(isToday){ card.style.borderColor='var(--purple)'; card.style.borderWidth='1.5px'; }
     const todayBadge = isToday ? '<span class="live-badge" style="margin-right:5px;">Vandaag</span>' : '';
-    const pill=st.status?`<span class="pill pill-${st.status==='present'?'p':st.status==='late'?'l':'a'}">${st.status==='present'?'Aanwezig':st.status==='late'?'Later':'Afwezig'}</span>`:'';
-    const noteField=(st.status==='late'||st.status==='absent')?
-      `<input class="note-input" placeholder="${st.status==='late'?'Aankomsttijd (bijv. 18u)':'Reden (verplicht)'}" value="${st.note||''}" oninput="userState['${d.id}'].note=this.value"/>`:'';
+    const pill = pillHtml(st.status);
+
+    // Aangepast: keuze tussen later aankomst en vroeger weg
+    const custom = isCustom(st.status);
+    const chips = custom ? `
+      <div class="chip-row">
+        <button class="chip${st.status==='late'?' on':''}" onclick="setCustomType('${d.id}','late')">Later aankomst</button>
+        <button class="chip${st.status==='early'?' on':''}" onclick="setCustomType('${d.id}','early')">Vroeger weg</button>
+      </div>
+      ${st.status==='custom'?'<div class="chip-hint">Kies hierboven wat van toepassing is.</div>':''}` : '';
+    const timeField = (st.status==='late'||st.status==='early') ?
+      `<input class="note-input" placeholder="${st.status==='late'?'Aankomsttijd (bijv. 18u)':'Vertrekuur (bijv. 20u)'}" value="${esc(st.note)}" oninput="userState['${d.id}'].note=this.value"/>` : '';
+    const absentField = st.status==='absent' ?
+      `<input class="note-input" placeholder="Reden (verplicht)" value="${esc(st.note)}" oninput="userState['${d.id}'].note=this.value"/>` : '';
+    const noteField = chips + timeField + absentField;
+
     card.innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:flex-start;">
         <div><div class="card-title">${todayBadge}${dayLabel(d)}</div><div class="card-sub">${d.time}</div></div>
@@ -594,8 +647,8 @@ function renderDays(){
         <button class="s-btn${st.status==='present'?' p':''}" onclick="setDay('${d.id}','present')">
           <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Aanwezig
         </button>
-        <button class="s-btn${st.status==='late'?' l':''}" onclick="setDay('${d.id}','late')">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Later
+        <button class="s-btn${custom?' l':''}" onclick="setDay('${d.id}','custom')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Aangepast
         </button>
         <button class="s-btn${st.status==='absent'?' a':''}" onclick="setDay('${d.id}','absent')">
           <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Afwezig
@@ -649,7 +702,11 @@ function renderMine(){
     }
   });
   let p=0,l=0;
-  settings.days.forEach(d=>{ if(data[d.id].status==='present') p++; if(data[d.id].status==='late') l++; });
+  settings.days.forEach(d=>{
+    const s=data[d.id].status;
+    if(s==='present') p++;
+    if(s==='late'||s==='early') l++;
+  });
   document.getElementById('my-present').textContent=p;
   document.getElementById('my-late').textContent=l;
   const el=document.getElementById('my-days-list');
@@ -658,9 +715,8 @@ function renderMine(){
     const st=data[d.id];
     const row=document.createElement('div');
     row.className='my-day-row';
-    const statusLabel=!st||!st.status?'<span style="color:var(--muted);font-size:12px;">—</span>'
-      :`<span class="pill pill-${st.status==='present'?'p':st.status==='late'?'l':'a'}">${st.status==='present'?'Aanwezig':st.status==='late'?'Later':'Afwezig'}</span>`;
-    const note=st&&st.note?`<div class="my-day-note">${st.note}</div>`:'';
+    const statusLabel=!st||!st.status?'<span style="color:var(--muted);font-size:12px;">—</span>':pillHtml(st.status);
+    const note=st&&st.note?`<div class="my-day-note">${esc(st.note)}</div>`:'';
     row.innerHTML=`<div><div class="my-day-name">${dayLabel(d)} <span style="color:var(--muted);font-size:11px;">${d.time}</span></div>${note}</div>${statusLabel}`;
     el.appendChild(row);
   });
@@ -692,13 +748,9 @@ function renderGroup(){
   const max=Math.max(members.length,1);
   settings.days.forEach(d=>{
     let cnt=0;
-    let list=[];
     members.forEach(m=>{
       const s=attendance[m][d.id];
-      if(s && (s.status==='present' || s.status==='late')){
-        cnt++;
-        list.push(m);
-      }
+      if(s && (s.status==='present' || s.status==='late' || s.status==='early')) cnt++;
     });
     const target = d.target || 0;
     const pct = target > 0
@@ -708,7 +760,7 @@ function renderGroup(){
     const row=document.createElement('div');
     row.className='day-bar-row';
     row.style.cursor='pointer';
-    row.onclick=()=>showDayDetail(d,list);
+    row.onclick=()=>showDayDetail(d);
     const innerStyle = isToday ? 'background:var(--purple-light);' : '';
     row.innerHTML=`
       <div class="day-bar-inner" style="${innerStyle}">
@@ -726,167 +778,97 @@ function renderGroup(){
   if(!members.length){ membersEl.innerHTML='<div class="empty">Nog niemand ingevuld.</div>'; return; }
   members.forEach(m=>{
     const row=document.createElement('div');
-    row.className='member-row';
-    const initials=m.trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    row.className='member-row clickable';
+    row.onclick=()=>showMemberDetail(m);
     const data=attendance[m];
     const dotsHtml=settings.days.map(d=>{
       const s=data[d.id];
-      const cls=!s||!s.status||s.status==='none'?'':s.status==='present'?'p':s.status==='late'?'l':'a';
+      const cls=!s||!s.status||s.status==='none'?'':(STATUS_CLS[s.status]||'');
       return `<div class="dot ${cls}" title="${dayLabel(d)}"></div>`;
     }).join('');
-    row.innerHTML=`<div class="avatar">${initials}</div><div class="member-name">${m}</div><div class="dots">${dotsHtml}</div>`;
+    row.innerHTML=`<div class="avatar">${initials(m)}</div><div class="member-name">${esc(m)}</div><div class="dots">${dotsHtml}</div><svg class="chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>`;
     membersEl.appendChild(row);
   });
 }
 
+// ── POPUP (bottom sheet) ──────────────────
+function openSheet(html){
+  const existing=document.getElementById('day-modal');
+  if(existing) existing.remove();
+  const modal=document.createElement('div');
+  modal.id='day-modal';
+  modal.style.cssText='position:fixed;inset:0;background:rgba(15,15,26,0.55);backdrop-filter:blur(4px);z-index:400;display:flex;align-items:flex-end;justify-content:center;';
+  modal.innerHTML=`
+    <div style="position:relative;background:var(--surface);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(24px + var(--safe-bottom));max-height:80%;overflow:auto;box-shadow:0 -10px 30px rgba(0,0,0,0.12);">
+      <div style="width:42px;height:5px;border-radius:20px;background:rgba(0,0,0,0.12);margin:0 auto 18px;"></div>
+      <button class="modal-x" aria-label="Sluiten" onclick="document.getElementById('day-modal').remove()">✕</button>
+      ${html}
+    </div>`;
+  modal.onclick=e=>{ if(e.target===modal) modal.remove(); };
+  document.body.appendChild(modal);
+}
+
 // ── DAY DETAIL VIEW ───────────────────────
 function showDayDetail(day){
-  const present = [];
-  const late = [];
-  const absent = [];
-  Object.keys(attendance).forEach(name => {
-    const s = attendance[name]?.[day.id];
-    if(!s || !s.status || s.status === 'none') return;
-    if(s.status === 'present'){
-      present.push({
-        name,
-        note: s.note || ''
-      });
-    }
-    else if(s.status === 'late'){
-      late.push({
-        name,
-        note: s.note || ''
-      });
-    }
-    else if(s.status === 'absent'){
-      absent.push({
-        name,
-        note: s.note || ''
-      });
-    }
+  const g={present:[],late:[],early:[],absent:[]};
+  Object.keys(attendance).forEach(name=>{
+    if(name.startsWith('_')) return;
+    const s=attendance[name]?.[day.id];
+    if(s && g[s.status]) g[s.status].push({name,note:s.note||''});
   });
-  const existing = document.getElementById('day-modal');
-  if(existing) existing.remove();
-  const modal = document.createElement('div');
-  modal.id = 'day-modal';
-  modal.style.position = 'fixed';
-  modal.style.inset = '0';
-  modal.style.background = 'rgba(15,15,26,0.55)';
-  modal.style.backdropFilter = 'blur(4px)';
-  modal.style.zIndex = '400';
-  modal.style.display = 'flex';
-  modal.style.alignItems = 'flex-end';
-  modal.style.justifyContent = 'center';
-  modal.innerHTML = `
-    <div style="
-      background:var(--surface);
-      width:100%;
-      max-width:480px;
-      border-radius:24px 24px 0 0;
-      padding:22px 20px calc(24px + var(--safe-bottom));
-      max-height:80%;
-      overflow:auto;
-      box-shadow:0 -10px 30px rgba(0,0,0,0.12);
-    ">
-      <div style="
-        width:42px;
-        height:5px;
-        border-radius:20px;
-        background:rgba(0,0,0,0.12);
-        margin:0 auto 18px;
-      "></div>
-
-      <div style="
-        display:flex;
-        justify-content:space-between;
-        align-items:flex-start;
-        margin-bottom:20px;
-      ">
-        <div>
-          <div style="
-            font-size:24px;
-            font-weight:600;
-            letter-spacing:-0.5px;
-          ">
-            ${dayLabel(day)}
+  const sec=(key,title,empty,fallback)=>`<div class="section-label">${title} (${g[key].length})</div>`+
+    (g[key].length
+      ? g[key].map(p=>`
+        <div class="member-row">
+          <div class="avatar">${initials(p.name)}</div>
+          <div>
+            <div class="member-name">${esc(p.name)}</div>
+            ${key!=='present'?`<div class="card-sub">${esc(p.note)||fallback}</div>`:''}
           </div>
-          <div style="
-            font-size:13px;
-            color:var(--muted);
-            margin-top:2px;
-          ">
-            ${present.length} aanwezig • ${late.length} later • ${absent.length} afwezig
-          </div>
-        </div>
-        <button
-          onclick="document.getElementById('day-modal').remove()"
-          style="
-            border:none;
-            background:var(--bg);
-            width:36px;
-            height:36px;
-            border-radius:50%;
-            cursor:pointer;
-            font-size:18px;
-          "
-        >
-          ✕
-        </button>
+        </div>`).join('')
+      : `<div class="card-sub" style="margin-bottom:12px;">${empty}</div>`);
+  openSheet(`
+    <div style="padding-right:44px;margin-bottom:6px;">
+      <div style="font-size:24px;font-weight:600;letter-spacing:-0.5px;">${dayLabel(day)}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px;">
+        ${g.present.length} aanwezig • ${g.late.length} later • ${g.early.length} vroeger weg • ${g.absent.length} afwezig
       </div>
-      <div class="section-label">Aanwezig (${present.length})</div>
-      ${
-        present.length
-        ? present.map(p => `
-          <div class="member-row">
-            <div class="avatar">
-              ${p.name.trim().split(/\\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)}
-            </div>
-            <div class="member-name">${p.name}</div>
-          </div>
-        `).join('')
-        : '<div class="card-sub" style="margin-bottom:12px;">Niemand aanwezig</div>'
-      }
-      <div class="section-label">Later (${late.length})</div>
-      ${
-        late.length
-        ? late.map(p => `
-          <div class="member-row">
-            <div class="avatar">
-              ${p.name.trim().split(/\\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)}
-            </div>
-            <div>
-              <div class="member-name">${p.name}</div>
-              <div class="card-sub">${p.note || 'Geen tijd opgegeven'}</div>
-            </div>
-          </div>
-        `).join('')
-        : '<div class="card-sub" style="margin-bottom:12px;">Niemand later</div>'
-      }
-      <div class="section-label">Afwezig (${absent.length})</div>
-      ${
-        absent.length
-        ? absent.map(p => `
-          <div class="member-row">
-            <div class="avatar">
-              ${p.name.trim().split(/\\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)}
-            </div>
-            <div>
-              <div class="member-name">${p.name}</div>
-              <div class="card-sub">${p.note || 'Geen reden opgegeven'}</div>
-            </div>
-          </div>
-        `).join('')
-        : '<div class="card-sub">Niemand afwezig</div>'
-      }
+    </div>`+
+    sec('present','Aanwezig','Niemand aanwezig','')+
+    sec('late','Later aankomst','Niemand later','Geen tijd opgegeven')+
+    sec('early','Vroeger weg','Niemand vroeger weg','Geen uur opgegeven')+
+    sec('absent','Afwezig','Niemand afwezig','Geen reden opgegeven'));
+}
+
+// ── MEMBER DETAIL VIEW ────────────────────
+function showMemberDetail(name){
+  const data=attendance[name]||{};
+  let p=0,c=0,a=0,n=0;
+  const rows=settings.days.map(d=>{
+    const s=data[d.id];
+    const st=s&&s.status&&s.status!=='none'?s.status:null;
+    if(st==='present') p++;
+    else if(st==='late'||st==='early') c++;
+    else if(st==='absent') a++;
+    else n++;
+    return `
+      <div class="my-day-row">
+        <div>
+          <div class="my-day-name">${dayLabel(d)} <span style="color:var(--muted);font-size:11px;">${d.time}</span></div>
+          ${s&&s.note?`<div class="my-day-note">${esc(s.note)}</div>`:''}
+        </div>
+        ${st?pillHtml(st):'<span style="color:var(--muted);font-size:12px;">Niet ingevuld</span>'}
+      </div>`;
+  }).join('');
+  openSheet(`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-right:44px;">
+      <div class="avatar" style="width:44px;height:44px;font-size:14px;">${initials(name)}</div>
+      <div>
+        <div style="font-size:20px;font-weight:600;letter-spacing:-0.3px;">${esc(name)}</div>
+        <div class="card-sub">${p} aanwezig • ${c} aangepast • ${a} afwezig${n?` • ${n} niet ingevuld`:''}</div>
+      </div>
     </div>
-  `;
-  document.body.appendChild(modal);
-  modal.onclick = (e) => {
-    if(e.target === modal){
-      modal.remove();
-    }
-  };
+    ${rows}`);
 }
 
 // ── Admin screen ──────────────────────────────────────────
